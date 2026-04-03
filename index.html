@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team OS — Erin Mia James</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg:#0a0a0a;--bg2:#111;--bg3:#181818;--bg4:#202020;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#f0f0f0;--text2:#888;--text3:#444;
+  --accent:#c8f261;--accent2:#a8d940;
+  --red:#ff5c5c;--amber:#ffb347;--blue:#5ca8ff;--purple:#b47aff;--teal:#4dffd2;
+  --r:10px;--rl:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;}
+.hidden{display:none!important;}
+
+/* LOGIN */
+#login{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem;}
+.lbox{width:100%;max-width:400px;animation:fadeUp .4s ease;}
+.llogo{font-size:10px;font-weight:700;letter-spacing:.2em;color:var(--text3);text-transform:uppercase;margin-bottom:2rem;}
+.ltitle{font-size:34px;font-weight:800;line-height:1.1;margin-bottom:6px;}
+.lsub{font-size:13px;color:var(--text2);margin-bottom:2rem;}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem;}
+.role-btn{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:1rem;cursor:pointer;transition:all .18s;text-align:left;}
+.role-btn:hover{border-color:var(--border2);}
+.role-btn.sel{border-color:var(--accent);background:rgba(200,242,97,.05);}
+.rb-icon{font-size:22px;margin-bottom:8px;}
+.rb-name{font-size:13px;font-weight:700;}
+.rb-sub{font-size:11px;color:var(--text2);margin-top:2px;}
+.inp{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;margin-bottom:10px;outline:none;appearance:none;}
+.inp:focus{border-color:var(--accent);}
+.lbtn{width:100%;background:var(--accent);color:#0a0a0a;border:none;border-radius:var(--r);padding:14px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .18s;margin-top:4px;}
+.lbtn:hover{background:var(--accent2);}
+.lerr{font-size:12px;color:var(--red);margin-bottom:8px;display:none;}
+
+/* APP */
+#app{display:none;min-height:100vh;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:100;}
+.tb-logo{font-size:10px;font-weight:700;letter-spacing:.2em;color:var(--text3);text-transform:uppercase;}
+.tb-user{display:flex;align-items:center;gap:10px;}
+.tb-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);}
+.tb-name{font-size:13px;font-weight:700;}
+.tb-role{font-size:11px;color:var(--text2);font-family:'DM Mono',monospace;}
+.tb-out{font-size:11px;color:var(--text3);background:none;border:1px solid var(--border);border-radius:6px;padding:5px 12px;cursor:pointer;font-family:'Syne',sans-serif;transition:all .15s;}
+.tb-out:hover{color:var(--text);border-color:var(--border2);}
+
+/* NAV */
+.nav{display:flex;gap:4px;padding:14px 28px 0;border-bottom:1px solid var(--border);}
+.ntab{font-size:11px;font-weight:700;color:var(--text2);padding:7px 14px;border-radius:8px 8px 0 0;cursor:pointer;border:1px solid transparent;border-bottom:none;transition:all .15s;text-transform:uppercase;letter-spacing:.04em;}
+.ntab:hover{color:var(--text);}
+.ntab.active{color:var(--accent);background:var(--bg3);border-color:var(--border);border-bottom-color:var(--bg3);margin-bottom:-1px;}
+
+/* MAIN */
+.main{padding:28px;max-width:1080px;}
+.ptitle{font-size:24px;font-weight:800;margin-bottom:4px;}
+.psub{font-size:12px;color:var(--text2);font-family:'DM Mono',monospace;margin-bottom:20px;}
+.dbadge{display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:11px;font-family:'DM Mono',monospace;color:var(--text2);margin-bottom:20px;}
+.ddot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+
+/* CARDS */
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rl);padding:18px;}
+.ctitle{font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);margin-bottom:14px;}
+.metrics{display:grid;gap:10px;margin-bottom:20px;}
+.m3{grid-template-columns:repeat(3,1fr);}
+.m4{grid-template-columns:repeat(4,1fr);}
+.m2{grid-template-columns:repeat(2,1fr);}
+.metric{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:14px;}
+.mval{font-size:24px;font-weight:800;font-family:'DM Mono',monospace;margin-bottom:2px;}
+.mlabel{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;}
+.msub{font-size:11px;color:var(--text3);margin-top:3px;font-family:'DM Mono',monospace;}
+
+/* SCORE */
+.score-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rl);padding:20px;margin-bottom:20px;display:flex;align-items:center;gap:24px;}
+.snum{font-size:52px;font-weight:800;font-family:'DM Mono',monospace;line-height:1;}
+.slabel{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.1em;margin-top:4px;}
+.sbar-wrap{flex:1;}
+.bar-bg{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden;margin-bottom:6px;}
+.bar-fill{height:100%;border-radius:3px;background:var(--accent);transition:width .5s ease;}
+.bar-ticks{display:flex;justify-content:space-between;font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);}
+.sstatus{font-size:13px;font-weight:700;color:var(--accent);margin-top:8px;}
+
+/* TIER BADGE */
+.tier-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:16px;}
+
+/* CHECKLIST */
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.ci{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .12s;user-select:none;}
+.ci:last-child{border-bottom:none;padding-bottom:0;}
+.ci:first-child{padding-top:0;}
+.cbox{width:18px;height:18px;border:1.5px solid var(--border2);border-radius:4px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.ci.on .cbox{background:var(--accent);border-color:var(--accent);}
+.ci.on .clabel{color:var(--text2);text-decoration:line-through;}
+.clabel{font-size:13px;line-height:1.4;}
+.tick{display:none;}
+.ci.on .tick{display:block;}
+.num-inp{width:100%;background:var(--bg4);border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--text);font-family:'Syne',sans-serif;font-size:12px;margin-top:6px;outline:none;}
+.num-inp:focus{border-color:var(--accent);}
+.ta{width:100%;background:var(--bg4);border:1px solid var(--border);border-radius:var(--r);padding:12px;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;line-height:1.6;resize:vertical;min-height:80px;outline:none;margin-bottom:14px;}
+.ta:focus{border-color:var(--accent);}
+.flabel{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin-bottom:6px;}
+
+/* BUTTONS */
+.btn{background:var(--accent);color:#0a0a0a;border:none;border-radius:var(--r);padding:11px 22px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .18s;}
+.btn:hover{background:var(--accent2);}
+.btn:disabled{background:var(--bg4);color:var(--text3);cursor:not-allowed;}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border);border-radius:var(--r);padding:7px 14px;font-family:'Syne',sans-serif;font-size:12px;cursor:pointer;transition:all .15s;}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text);}
+.btn-back{background:none;border:none;color:var(--text2);font-family:'Syne',sans-serif;font-size:12px;cursor:pointer;padding:0;margin-bottom:16px;display:flex;align-items:center;gap:6px;}
+.btn-back:hover{color:var(--text);}
+
+/* CHATTER GRID */
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.ccard{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rl);padding:16px;cursor:pointer;transition:all .18s;}
+.ccard:hover,.ccard.active{border-color:var(--accent);}
+.cav{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;margin-bottom:10px;}
+.cname{font-size:14px;font-weight:700;margin-bottom:2px;}
+.csub{font-size:11px;font-family:'DM Mono',monospace;color:var(--text2);margin-bottom:10px;}
+.cscore{font-size:20px;font-weight:800;font-family:'DM Mono',monospace;}
+.mini-bar{height:3px;background:var(--bg4);border-radius:2px;margin-top:8px;overflow:hidden;}
+.mini-fill{height:100%;border-radius:2px;}
+
+/* DETAIL */
+.dbox{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rl);padding:20px;margin-bottom:16px;display:none;}
+.dbox.vis{display:block;animation:fadeUp .25s ease;}
+.dchecks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0;}
+.dc{display:flex;align-items:center;gap:8px;font-size:12px;padding:7px 10px;background:var(--bg4);border-radius:6px;}
+.dcdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* CALENDAR */
+.cal-months{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+.cal-month-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rl);padding:16px;cursor:pointer;transition:all .18s;}
+.cal-month-card:hover{border-color:var(--accent);}
+.cal-month-name{font-size:16px;font-weight:700;margin-bottom:4px;}
+.cal-month-sub{font-size:11px;font-family:'DM Mono',monospace;color:var(--text2);margin-bottom:10px;}
+.cal-month-sales{font-size:18px;font-weight:800;font-family:'DM Mono',monospace;color:var(--accent);}
+
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:20px;}
+.cal-day-hdr{text-align:center;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;padding:6px 0;}
+.cal-day{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 6px;text-align:center;cursor:pointer;transition:all .15s;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;}
+.cal-day:hover{border-color:var(--accent);}
+.cal-day.empty{background:transparent;border-color:transparent;cursor:default;}
+.cal-day.has-data{border-color:var(--border2);}
+.cal-day.today{border-color:var(--accent);}
+.cal-day-num{font-size:13px;font-weight:700;}
+.cal-day-dot{width:5px;height:5px;border-radius:50%;}
+
+/* HISTORY */
+.hist-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:13px 16px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;}
+.hdate{font-size:13px;font-weight:600;}
+.hsub{font-size:11px;color:var(--text2);font-family:'DM Mono',monospace;margin-top:2px;}
+.hscore{font-size:18px;font-weight:800;font-family:'DM Mono',monospace;}
+
+/* DAY REPORT MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:center;justify-content:center;padding:2rem;}
+.modal{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rl);padding:24px;width:100%;max-width:560px;max-height:80vh;overflow-y:auto;animation:fadeUp .2s ease;}
+.modal-title{font-size:18px;font-weight:800;margin-bottom:4px;}
+.modal-sub{font-size:12px;color:var(--text2);font-family:'DM Mono',monospace;margin-bottom:16px;}
+.modal-close{float:right;background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;line-height:1;}
+.modal-close:hover{color:var(--text);}
+.modal-section{margin-bottom:14px;}
+.modal-slabel{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:6px;}
+.modal-checks{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.mcheck{display:flex;align-items:center;gap:7px;font-size:12px;padding:6px 9px;background:var(--bg4);border-radius:6px;}
+.mcdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+
+/* SAVED REPORTS */
+.sr{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rl);padding:18px;margin-bottom:12px;}
+.sr-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.sr-title{font-size:14px;font-weight:700;}
+.sr-date{font-size:11px;font-family:'DM Mono',monospace;color:var(--text2);}
+.sr-body{font-size:12px;color:var(--text2);line-height:1.7;}
+.sr-sec{margin-bottom:10px;}
+.sr-sec strong{color:var(--text);font-size:10px;text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:3px;}
+
+/* PILLS */
+.pill{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.05em;}
+.pg{background:rgba(200,242,97,.12);color:var(--accent);}
+.pa{background:rgba(255,179,71,.12);color:var(--amber);}
+.pr{background:rgba(255,92,92,.12);color:var(--red);}
+
+/* DIVIDER */
+hr.div{border:none;border-top:1px solid var(--border);margin:16px 0;}
+
+/* LOADING / EMPTY */
+.loading{text-align:center;padding:2rem;color:var(--text3);font-size:13px;font-family:'DM Mono',monospace;}
+.empty{text-align:center;padding:2.5rem;color:var(--text3);font-size:13px;}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--bg3);border:1px solid var(--accent);border-radius:var(--r);padding:12px 18px;font-size:13px;font-weight:600;color:var(--accent);transform:translateY(80px);opacity:0;transition:all .3s;z-index:999;pointer-events:none;}
+#toast.show{transform:translateY(0);opacity:1;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="lbox">
+    <div class="llogo">Erin Mia James · Team OS</div>
+    <h1 class="ltitle">Welcome back.</h1>
+    <p class="lsub">Select your role to continue.</p>
+    <div class="role-grid">
+      <div class="role-btn" onclick="selectRole('chatter')" id="rb-chatter">
+        <div class="rb-icon">💬</div>
+        <div class="rb-name">Chatter</div>
+        <div class="rb-sub">Daily checklist</div>
+      </div>
+      <div class="role-btn" onclick="selectRole('tl')" id="rb-tl">
+        <div class="rb-icon">👑</div>
+        <div class="rb-name">Team Leader</div>
+        <div class="rb-sub">Full dashboard</div>
+      </div>
+    </div>
+    <select class="inp" id="name-sel"><option value="">Select your name...</option></select>
+    <div id="pw-wrap" class="hidden">
+      <input class="inp" type="password" id="pw-inp" placeholder="Team Leader password">
+      <div class="lerr" id="pw-err">Incorrect password. Try again.</div>
+    </div>
+    <button class="lbtn" onclick="doLogin()">Enter Dashboard</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="tb-logo">Team OS</div>
+    <div class="tb-user">
+      <div class="tb-dot"></div>
+      <div>
+        <div class="tb-name" id="tb-name"></div>
+        <div class="tb-role" id="tb-role"></div>
+      </div>
+    </div>
+    <button class="tb-out" onclick="location.reload()">Log out</button>
+  </div>
+
+  <!-- CHATTER APP -->
+  <div id="chatter-app" class="hidden">
+    <div class="nav" id="c-nav">
+      <div class="ntab active" onclick="cTab('daily')">Daily Checklist</div>
+      <div class="ntab" onclick="cTab('history')">My History</div>
+    </div>
+    <div class="main">
+
+      <!-- DAILY -->
+      <div id="c-daily">
+        <div class="ptitle" id="c-greet">Good morning.</div>
+        <div class="psub">Complete your checklist at the end of your shift. All sales figures are gross.</div>
+        <div class="dbadge"><div class="ddot"></div><span id="c-date"></span></div>
+
+        <div class="score-card">
+          <div>
+            <div class="snum" id="c-score" style="color:var(--accent)">0</div>
+            <div class="slabel">Today's score</div>
+          </div>
+          <div class="sbar-wrap">
+            <div class="bar-bg"><div class="bar-fill" id="c-bar" style="width:0%"></div></div>
+            <div class="bar-ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+            <div class="sstatus" id="c-status">Fill in your checklist</div>
+          </div>
+        </div>
+
+        <div class="check-grid">
+          <div class="card">
+            <div class="ctitle">Shift basics</div>
+            <div class="ci" onclick="tog(this,'on_time')"><div class="cbox"><svg class="tick" width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="clabel">On time for shift</div></div>
+            <div class="ci" onclick="tog(this,'report_sent')"><div class="cbox"><svg class="tick" width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="clabel">Daily report sent</div></div>
+            <div class="ci" onclick="tog(this,'no_errors')"><div class="cbox"><svg class="tick" width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="clabel">No chat errors</div></div>
+            <div class="ci" onclick="tog(this,'no_undersell')"><div class="cbox"><svg class="tick" width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="clabel">No underselling content</div></div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Performance</div>
+            <div class="ci" onclick="tog(this,'fan_requests')"><div class="cbox"><svg class="tick" width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="clabel">Fan requests handled</div></div>
+            <div class="ci" onclick="tog(this,'extra_work')"><div class="cbox"><svg class="tick" width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="clabel">Extra tasks completed</div></div>
+            <div class="ci" style="flex-direction:column;cursor:default;">
+              <div style="display:flex;align-items:center;gap:10px;width:100%;"><div class="clabel">Gross sales in chat ($)</div></div>
+              <input class="num-inp" type="number" id="sales" placeholder="e.g. 450 (gross)" oninput="calcScore()" min="0" step="0.01">
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="ctitle">Notes for Team Leader</div>
+          <textarea class="ta" id="c-notes" placeholder="Flag anything — fan behaviour, content requests, issues..." style="margin-bottom:0;"></textarea>
+        </div>
+        <button class="btn" id="c-submit" onclick="submitDay()">Save today's report</button>
+      </div>
+
+      <!-- HISTORY -->
+      <div id="c-history" class="hidden">
+        <div class="ptitle">My History</div>
+        <div class="psub">Tap a month to see your daily reports.</div>
+        <div id="c-hist-months"><div class="loading">Loading...</div></div>
+        <div id="c-hist-cal" class="hidden"></div>
+        <div id="c-hist-day" class="hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TL APP -->
+  <div id="tl-app" class="hidden">
+    <div class="nav" id="tl-nav">
+      <div class="ntab active" onclick="tlTab('overview')">Overview</div>
+      <div class="ntab" onclick="tlTab('chatters')">Chatters</div>
+      <div class="ntab" onclick="tlTab('weekly')">Weekly Report</div>
+      <div class="ntab" onclick="tlTab('history')">History</div>
+      <div class="ntab" onclick="tlTab('reports')">Saved Reports</div>
+    </div>
+    <div class="main">
+
+      <!-- OVERVIEW -->
+      <div id="tl-overview">
+        <div class="ptitle" id="tl-greet">Team overview.</div>
+        <div class="psub">Commission is based on team tier + daily task completion.</div>
+        <div class="dbadge"><div class="ddot"></div><span id="tl-date"></span></div>
+
+        <!-- TIER + COMMISSION -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="ctitle">This month's performance</div>
+          <div class="metrics m4" style="margin-bottom:12px;">
+            <div class="metric">
+              <div class="mval" id="tl-tier-val" style="color:var(--accent)">—</div>
+              <div class="mlabel">Team tier</div>
+              <div class="msub" id="tl-tier-range"></div>
+            </div>
+            <div class="metric">
+              <div class="mval" id="tl-base-pct" style="color:var(--teal)">—</div>
+              <div class="mlabel">Base TL %</div>
+            </div>
+            <div class="metric">
+              <div class="mval" id="tl-bonus-pct" style="color:var(--amber)">—</div>
+              <div class="mlabel">Bonus earned</div>
+              <div class="msub" id="tl-bonus-days"></div>
+            </div>
+            <div class="metric">
+              <div class="mval" id="tl-final-pct" style="color:var(--purple)">—</div>
+              <div class="mlabel">Final TL %</div>
+            </div>
+          </div>
+          <div class="metrics m2" style="margin-bottom:0;">
+            <div class="metric">
+              <div class="mval" id="tl-month-sales" style="color:var(--accent)">—</div>
+              <div class="mlabel">Month gross sales</div>
+              <div class="msub">msgs + tips reported by chatters</div>
+            </div>
+            <div class="metric">
+              <div class="mval" id="tl-total-sales" style="color:var(--blue)">—</div>
+              <div class="mlabel">All-time gross sales</div>
+              <div class="msub">since day one</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TL DAILY CHECKLIST -->
+        <div class="card" style="margin-bottom:12px;">
+          <div class="ctitle">Today's TL checklist</div>
+          <div class="check-grid" style="margin-bottom:0;">
+            <div>
+              <div class="ci" onclick="tlTog(this,'reports_reviewed')"><div class="cbox"><svg class="tick" width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="clabel">Chatter reports reviewed</div></div>
+              <div class="ci" onclick="tlTog(this,'punctuality')"><div class="cbox"><svg class="tick" width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="clabel">Team punctuality checked</div></div>
+              <div class="ci" onclick="tlTog(this,'week_organized')"><div class="cbox"><svg class="tick" width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="clabel">Week schedule organized</div></div>
+              <div class="ci" onclick="tlTog(this,'sales_tracked')"><div class="cbox"><svg class="tick" width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="clabel">Team sales tracked</div></div>
+            </div>
+            <div>
+              <div class="ci" onclick="tlTog(this,'stories')"><div class="cbox"><svg class="tick" width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="clabel">Stories posted</div></div>
+              <div class="ci" onclick="tlTog(this,'feed')"><div class="cbox"><svg class="tick" width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="clabel">Feed post live</div></div>
+              <div class="ci" onclick="tlTog(this,'content')"><div class="cbox"><svg class="tick" width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="clabel">Content organized</div></div>
+              <div class="ci" onclick="tlTog(this,'fan_requests')"><div class="cbox"><svg class="tick" width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="clabel">Fan requests processed</div></div>
+            </div>
+          </div>
+        </div>
+        <button class="btn" onclick="submitTLDay()">Save today's TL report</button>
+      </div>
+
+      <!-- CHATTERS -->
+      <div id="tl-chatters" class="hidden">
+        <div class="ptitle">Chatter performance</div>
+        <div class="psub">Based on submitted reports this week.</div>
+        <div class="cgrid" id="chatter-grid"><div class="loading">Loading...</div></div>
+        <div class="dbox" id="chatter-detail"></div>
+      </div>
+
+      <!-- WEEKLY REPORT -->
+      <div id="tl-weekly" class="hidden">
+        <div class="ptitle">Weekly report</div>
+        <div class="psub">Summarize the week and set next steps.</div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="flabel">Overall team performance this week</div>
+          <textarea class="ta" id="wr-perf" placeholder="Sales, LTV, chat quality, highlights..."></textarea>
+          <div class="flabel">Improvements for next week</div>
+          <textarea class="ta" id="wr-impr" placeholder="What needs to improve? Who needs support?"></textarea>
+          <div class="flabel">What we need from Erin</div>
+          <textarea class="ta" id="wr-model" placeholder="Content requests, availability, PPV ideas, blockers..."></textarea>
+          <div class="flabel">Individual chatter notes</div>
+          <textarea class="ta" id="wr-chatters" placeholder="Specific feedback per chatter..." style="margin-bottom:0;"></textarea>
+        </div>
+        <button class="btn" onclick="submitWeekly()">Save weekly report</button>
+      </div>
+
+      <!-- HISTORY (TL sees all) -->
+      <div id="tl-history" class="hidden">
+        <div class="ptitle">Team History</div>
+        <div class="psub">All chatter reports. Tap a month, then a day.</div>
+        <div id="tl-hist-months"><div class="loading">Loading...</div></div>
+        <div id="tl-hist-cal" class="hidden"></div>
+        <div id="tl-hist-day" class="hidden"></div>
+      </div>
+
+      <!-- SAVED REPORTS -->
+      <div id="tl-reports" class="hidden">
+        <div class="ptitle">Saved weekly reports</div>
+        <div class="psub">All weekly reports submitted.</div>
+        <div id="reports-list"><div class="loading">Loading...</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay hidden" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SB_URL = 'https://biitltqkovepxclyxaxm.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJpaXRsdHFrb3ZlcHhjbHl4YXhtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyMzk5MjcsImV4cCI6MjA5MDgxNTkyN30.XxwPBAbJlJ5Im9rQMRN9arUMd5BPaO2AXyaUc9FPmxo';
+const TL_PASSWORD = 'AURAXagencyTL1!';
+const { createClient } = supabase;
+const db = createClient(SB_URL, SB_KEY);
+
+const CHATTERS = ['Hannah','Jennifer','Victor'];
+const AV = [['#EEEDFE','#7F77DD'],['#E1F5EE','#0F6E56'],['#FAEEDA','#BA7517']];
+const CHECK_KEYS = ['on_time','report_sent','no_errors','no_undersell','fan_requests','extra_work'];
+const TL_KEYS = ['reports_reviewed','punctuality','week_organized','sales_tracked','stories','feed','content','fan_requests'];
+const CHECK_LABELS = {on_time:'On time',report_sent:'Report sent',no_errors:'No errors',no_undersell:'No undersell',fan_requests:'Fan requests',extra_work:'Extra work'};
+const MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const TIERS = [
+  {name:'Bronze', min:0,     max:14000,  pct:0.25, color:'#B4B2A9'},
+  {name:'Silver', min:14001, max:35000,  pct:0.50, color:'#EF9F27'},
+  {name:'Gold',   min:35001, max:65000,  pct:0.75, color:'#BA7517'},
+  {name:'Platinum',min:65001,max:100000, pct:1.00, color:'#378ADD'},
+  {name:'Elite',  min:100001,max:Infinity,pct:1.25, color:'#7F77DD'},
+];
+
+let role=null, user=null, cChecks={}, tlChecks={};
+
+// ── UTILS ──
+function today(){return new Date().toISOString().split('T')[0];}
+function monthKey(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;}
+function weekKey(){
+  const d=new Date(),jan1=new Date(d.getFullYear(),0,1);
+  return `${d.getFullYear()}-W${Math.ceil(((d-jan1)/86400000+jan1.getDay()+1)/7)}`;
+}
+function fmtDate(s){return new Date(s+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'});}
+function fmtMoney(n){return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function scoreColor(s){return s>=80?'var(--accent)':s>=50?'var(--amber)':'var(--red)';}
+function scorePill(s){return s>=80?'pg':s>=50?'pa':'pr';}
+function scoreLbl(s){return s>=80?'Great':s>=50?'Average':'Low';}
+function getTier(sales){return TIERS.slice().reverse().find(t=>sales>=t.min)||TIERS[0];}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+function tick(el){return `<svg class="tick" width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
+
+// ── LOGIN ──
+function selectRole(r){
+  role=r;
+  document.getElementById('rb-chatter').classList.toggle('sel',r==='chatter');
+  document.getElementById('rb-tl').classList.toggle('sel',r==='tl');
+  document.getElementById('pw-wrap').classList.toggle('hidden',r!=='tl');
+  const sel=document.getElementById('name-sel');
+  sel.innerHTML='<option value="">Select your name...</option>';
+  if(r==='chatter') CHATTERS.forEach(n=>sel.innerHTML+=`<option>${n}</option>`);
+  else sel.innerHTML+='<option>Team Leader</option>';
+}
+
+function doLogin(){
+  user=document.getElementById('name-sel').value;
+  if(!role||!user){toast('Please select role and name');return;}
+  if(role==='tl'){
+    const pw=document.getElementById('pw-inp').value;
+    if(pw!==TL_PASSWORD){
+      document.getElementById('pw-err').style.display='block';
+      document.getElementById('pw-inp').value='';
+      return;
+    }
+  }
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('tb-name').textContent=user;
+  document.getElementById('tb-role').textContent=role==='tl'?'Team Leader':'Chatter';
+  if(role==='chatter') initChatter(); else initTL();
+}
+
+// ── CHATTER ──
+function initChatter(){
+  document.getElementById('chatter-app').classList.remove('hidden');
+  const h=new Date().getHours();
+  document.getElementById('c-greet').textContent=`${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}, ${user}.`;
+  document.getElementById('c-date').textContent=fmtDate(today());
+  calcScore();
+}
+
+function cTab(t){
+  ['daily','history'].forEach(x=>document.getElementById('c-'+x).classList.toggle('hidden',x!==t));
+  document.querySelectorAll('#c-nav .ntab').forEach((el,i)=>el.classList.toggle('active',['daily','history'][i]===t));
+  if(t==='history') loadHistMonths('chatter');
+}
+
+function tog(el,key){el.classList.toggle('on');cChecks[key]=el.classList.contains('on');calcScore();}
+
+function calcScore(){
+  const checked=CHECK_KEYS.filter(k=>cChecks[k]).length;
+  const sales=parseFloat(document.getElementById('sales')?.value)||0;
+  const score=Math.round((checked/CHECK_KEYS.length)*60+Math.min(sales/500*40,40));
+  const c=scoreColor(score);
+  document.getElementById('c-score').textContent=score;
+  document.getElementById('c-score').style.color=c;
+  document.getElementById('c-bar').style.width=score+'%';
+  document.getElementById('c-bar').style.background=c;
+  document.getElementById('c-status').textContent=`${scoreLbl(score)} · ${score}/100`;
+  document.getElementById('c-status').style.color=c;
+}
+
+async function submitDay(){
+  const btn=document.getElementById('c-submit');
+  btn.disabled=true;btn.textContent='Saving...';
+  const sales=parseFloat(document.getElementById('sales')?.value)||0;
+  const notes=document.getElementById('c-notes')?.value||'';
+  const checked=CHECK_KEYS.filter(k=>cChecks[k]).length;
+  const allDone=checked===CHECK_KEYS.length;
+  const score=Math.round((checked/CHECK_KEYS.length)*60+Math.min(sales/500*40,40));
+  const payload={user_name:user,date:today(),week:weekKey(),month:monthKey(),checks:cChecks,sales,notes,score,all_done:allDone};
+  const{error}=await db.from('chatter_reports').upsert(payload,{onConflict:'user_name,date'});
+  if(error){toast('Error saving — try again');console.error(error);}
+  else toast('Report saved successfully');
+  btn.disabled=false;btn.textContent="Save today's report";
+}
+
+// ── TL ──
+async function initTL(){
+  document.getElementById('tl-app').classList.remove('hidden');
+  const h=new Date().getHours();
+  document.getElementById('tl-greet').textContent=`${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}.`;
+  document.getElementById('tl-date').textContent=fmtDate(today());
+  await loadTLStats();
+}
+
+function tlTab(t){
+  ['overview','chatters','weekly','history','reports'].forEach(x=>document.getElementById('tl-'+x).classList.toggle('hidden',x!==t));
+  document.querySelectorAll('#tl-nav .ntab').forEach((el,i)=>el.classList.toggle('active',['overview','chatters','weekly','history','reports'][i]===t));
+  if(t==='chatters') loadChatterGrid();
+  if(t==='history') loadHistMonths('tl');
+  if(t==='reports') loadSavedReports();
+}
+
+function tlTog(el,key){el.classList.toggle('on');tlChecks[key]=el.classList.contains('on');}
+
+async function loadTLStats(){
+  const curMonth=monthKey();
+  // Month sales
+  const{data:mData}=await db.from('chatter_reports').select('sales').eq('month',curMonth);
+  const monthSales=mData?mData.reduce((s,r)=>s+(r.sales||0),0):0;
+  // All-time sales
+  const{data:aData}=await db.from('chatter_reports').select('sales');
+  const allSales=aData?aData.reduce((s,r)=>s+(r.sales||0),0):0;
+  // Tier
+  const tier=getTier(monthSales);
+  // Perfect days this month (TL + all chatters submitted & all done)
+  const{data:tlDays}=await db.from('tl_reports').select('date,all_done').eq('month',curMonth);
+  const{data:cDays}=await db.from('chatter_reports').select('date,all_done').eq('month',curMonth);
+  // Count days where TL was all_done AND all 3 chatters were all_done
+  const tlPerfect=new Set((tlDays||[]).filter(r=>r.all_done).map(r=>r.date));
+  const daysWorked=(tlDays||[]).length;
+  let perfectDays=0;
+  tlPerfect.forEach(date=>{
+    const chattersAllDone=CHATTERS.every(name=>(cDays||[]).some(r=>r.date===date&&r.user_name===name&&r.all_done));
+    if(chattersAllDone) perfectDays++;
+  });
+  const bonusRatio=daysWorked>0?perfectDays/daysWorked:0;
+  const basePct=tier.pct;
+  const bonusPct=basePct*0.5*bonusRatio;
+  const finalPct=basePct+bonusPct;
+
+  document.getElementById('tl-tier-val').textContent=tier.name;
+  document.getElementById('tl-tier-val').style.color=tier.color;
+  document.getElementById('tl-tier-range').textContent=`$${(tier.min).toLocaleString()}${tier.max===Infinity?'+':`– $${tier.max.toLocaleString()}`}`;
+  document.getElementById('tl-base-pct').textContent=basePct.toFixed(2)+'%';
+  document.getElementById('tl-bonus-pct').textContent='+'+bonusPct.toFixed(3)+'%';
+  document.getElementById('tl-bonus-days').textContent=`${perfectDays}/${daysWorked} perfect days`;
+  document.getElementById('tl-final-pct').textContent=finalPct.toFixed(3)+'%';
+  document.getElementById('tl-month-sales').textContent=fmtMoney(monthSales);
+  document.getElementById('tl-total-sales').textContent=fmtMoney(allSales);
+}
+
+async function submitTLDay(){
+  const allDone=TL_KEYS.every(k=>tlChecks[k]);
+  const score=Math.round(Object.values(tlChecks).filter(Boolean).length/TL_KEYS.length*100);
+  const{error}=await db.from('tl_reports').upsert({date:today(),week:weekKey(),month:monthKey(),checks:tlChecks,score,all_done:allDone},{onConflict:'date'});
+  if(error){toast('Error saving');return;}
+  toast('TL report saved');
+  await loadTLStats();
+}
+
+async function loadChatterGrid(){
+  const grid=document.getElementById('chatter-grid');
+  grid.innerHTML='<div class="loading">Loading...</div>';
+  const{data}=await db.from('chatter_reports').select('*').eq('week',weekKey());
+  grid.innerHTML=CHATTERS.map((name,i)=>{
+    const logs=data?.filter(r=>r.user_name===name)||[];
+    const avg=logs.length?Math.round(logs.reduce((s,r)=>s+r.score,0)/logs.length):0;
+    const c=avg>0?scoreColor(avg):'var(--text3)';
+    return `<div class="ccard" onclick="showChatterDetail('${name}',event)">
+      <div class="cav" style="background:${AV[i][0]};color:${AV[i][1]}">${name[0]}</div>
+      <div class="cname">${name}</div>
+      <div class="csub">${logs.length} reports this week</div>
+      <div class="cscore" style="color:${c}">${avg||'—'}</div>
+      <div class="mini-bar"><div class="mini-fill" style="width:${avg}%;background:${c}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+async function showChatterDetail(name,e){
+  document.querySelectorAll('.ccard').forEach(c=>c.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  const detail=document.getElementById('chatter-detail');
+  detail.classList.add('vis');
+  detail.innerHTML='<div class="loading">Loading...</div>';
+  const{data}=await db.from('chatter_reports').select('*').eq('user_name',name).eq('week',weekKey()).order('date',{ascending:false});
+  if(!data?.length){detail.innerHTML=`<div class="empty">No reports from ${name} this week.</div>`;return;}
+  const latest=data[0];
+  const avg=Math.round(data.reduce((s,r)=>s+r.score,0)/data.length);
+  const totalSales=data.reduce((s,r)=>s+(r.sales||0),0);
+  const c=scoreColor(avg);
+  detail.innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div style="font-size:18px;font-weight:800;">${name}</div>
+      <div style="display:flex;gap:20px;">
+        <div><div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;">Avg score</div><div style="font-size:24px;font-weight:800;font-family:'DM Mono',monospace;color:${c}">${avg}</div></div>
+        <div><div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;">Week gross sales</div><div style="font-size:24px;font-weight:800;font-family:'DM Mono',monospace;">${fmtMoney(totalSales)}</div></div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;">Latest checklist — ${fmtDate(latest.date)}</div>
+    <div class="dchecks">${Object.entries(CHECK_LABELS).map(([k,lbl])=>`<div class="dc"><div class="dcdot" style="background:${(latest.checks||{})[k]?'var(--accent)':'var(--red)'}"></div>${lbl}</div>`).join('')}</div>
+    ${latest.notes?`<div style="margin-top:10px;padding:10px;background:var(--bg4);border-radius:8px;font-size:12px;color:var(--text2);line-height:1.5;"><strong style="color:var(--text);font-size:10px;text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:4px;">Notes</strong>${latest.notes}</div>`:''}
+    <hr class="div">
+    ${data.map(r=>`<div class="hist-item" style="margin-bottom:6px;">
+      <div><div class="hdate">${fmtDate(r.date)}</div><div class="hsub">Gross: ${fmtMoney(r.sales)}</div></div>
+      <div style="display:flex;gap:10px;align-items:center;"><span class="pill ${scorePill(r.score)}">${scoreLbl(r.score)}</span><div class="hscore" style="font-size:14px;color:${scoreColor(r.score)}">${r.score}</div></div>
+    </div>`).join('')}`;
+}
+
+// ── HISTORY (calendar) ──
+async function loadHistMonths(app){
+  const elId = app==='tl'?'tl-hist-months':'c-hist-months';
+  const el=document.getElementById(elId);
+  el.innerHTML='<div class="loading">Loading...</div>';
+  document.getElementById(app==='tl'?'tl-hist-cal':'c-hist-cal').classList.add('hidden');
+  document.getElementById(app==='tl'?'tl-hist-day':'c-hist-day').classList.add('hidden');
+
+  let query=db.from('chatter_reports').select('date,month,sales,score,user_name');
+  if(app==='chatter') query=query.eq('user_name',user);
+  const{data}=await query.order('date',{ascending:false});
+  if(!data?.length){el.innerHTML='<div class="empty">No reports yet.</div>';return;}
+
+  // Group by month
+  const byMonth={};
+  data.forEach(r=>{
+    if(!byMonth[r.month]) byMonth[r.month]={sales:0,reports:0,scores:[]};
+    byMonth[r.month].sales+=(r.sales||0);
+    byMonth[r.month].reports++;
+    byMonth[r.month].scores.push(r.score);
+  });
+
+  el.innerHTML='<div class="cal-months">'+Object.entries(byMonth).sort((a,b)=>b[0].localeCompare(a[0])).map(([mk,v])=>{
+    const [yr,mn]=mk.split('-');
+    const avg=Math.round(v.scores.reduce((s,x)=>s+x,0)/v.scores.length);
+    const c=scoreColor(avg);
+    return `<div class="cal-month-card" onclick="loadHistCal('${app}','${mk}')">
+      <div class="cal-month-name">${MONTHS_EN[parseInt(mn)-1]}</div>
+      <div class="cal-month-sub">${yr} · ${v.reports} reports</div>
+      <div class="cal-month-sales" style="color:${c}">${fmtMoney(v.sales)}</div>
+    </div>`;
+  }).join('')+'</div>';
+}
+
+async function loadHistCal(app,mk){
+  const calEl=document.getElementById(app==='tl'?'tl-hist-cal':'c-hist-cal');
+  const monthsEl=document.getElementById(app==='tl'?'tl-hist-months':'c-hist-months');
+  calEl.classList.remove('hidden');
+  monthsEl.classList.add('hidden');
+  calEl.innerHTML='<div class="loading">Loading...</div>';
+
+  const[yr,mn]=mk.split('-');
+  let query=db.from('chatter_reports').select('date,score,sales,user_name,checks,notes,all_done');
+  if(app==='chatter') query=query.eq('user_name',user);
+  const{data}=await query.eq('month',mk);
+
+  // Build day map
+  const dayMap={};
+  (data||[]).forEach(r=>{
+    if(!dayMap[r.date]) dayMap[r.date]=[];
+    dayMap[r.date].push(r);
+  });
+
+  const firstDay=new Date(parseInt(yr),parseInt(mn)-1,1).getDay();
+  const daysInMonth=new Date(parseInt(yr),parseInt(mn),0).getDate();
+  const startOffset=(firstDay+6)%7; // Mon=0
+
+  let calHtml=`<button class="btn-back" onclick="loadHistMonths('${app}')">← Back to months</button>`;
+  calHtml+=`<div style="font-size:18px;font-weight:800;margin-bottom:16px;">${MONTHS_EN[parseInt(mn)-1]} ${yr}</div>`;
+  calHtml+='<div class="cal-grid">';
+  ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(d=>calHtml+=`<div class="cal-day-hdr">${d}</div>`);
+  for(let i=0;i<startOffset;i++) calHtml+='<div class="cal-day empty"></div>';
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr=`${yr}-${mn}-${String(d).padStart(2,'0')}`;
+    const reports=dayMap[dateStr]||[];
+    const isToday=dateStr===today();
+    const avgScore=reports.length?Math.round(reports.reduce((s,r)=>s+r.score,0)/reports.length):0;
+    const dotColor=reports.length?scoreColor(avgScore):'transparent';
+    calHtml+=`<div class="cal-day${reports.length?' has-data':''}${isToday?' today':''}" onclick="${reports.length?`showDayReport('${app}','${dateStr}')`:''}" style="${reports.length?'cursor:pointer;':'cursor:default;'}">
+      <div class="cal-day-num">${d}</div>
+      ${reports.length?`<div class="cal-day-dot" style="background:${dotColor}"></div>`:''}
+    </div>`;
+  }
+  calHtml+='</div>';
+  calEl.innerHTML=calHtml;
+}
+
+async function showDayReport(app,dateStr){
+  let query=db.from('chatter_reports').select('*');
+  if(app==='chatter') query=query.eq('user_name',user);
+  const{data}=await query.eq('date',dateStr);
+  if(!data?.length) return;
+
+  let html=`<button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-title">${fmtDate(dateStr)}</div>
+    <div class="modal-sub">Daily reports</div>`;
+
+  data.forEach(r=>{
+    const c=scoreColor(r.score);
+    html+=`<div class="modal-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div style="font-size:14px;font-weight:700;">${r.user_name}</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:11px;color:var(--text2);">${fmtMoney(r.sales)} gross</span>
+          <span class="pill ${scorePill(r.score)}">${scoreLbl(r.score)}</span>
+          <span style="font-size:16px;font-weight:800;font-family:'DM Mono',monospace;color:${c}">${r.score}</span>
+        </div>
+      </div>
+      <div class="modal-checks">${Object.entries(CHECK_LABELS).map(([k,lbl])=>`<div class="mcheck"><div class="mcdot" style="background:${(r.checks||{})[k]?'var(--accent)':'var(--red)'}"></div>${lbl}</div>`).join('')}</div>
+      ${r.notes?`<div style="margin-top:8px;padding:9px;background:var(--bg4);border-radius:7px;font-size:12px;color:var(--text2);line-height:1.5;">${r.notes}</div>`:''}
+    </div><hr class="div">`;
+  });
+
+  document.getElementById('modal-content').innerHTML=html;
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+
+function closeModal(e){
+  if(!e||e.target===document.getElementById('modal-overlay'))
+    document.getElementById('modal-overlay').classList.add('hidden');
+}
+
+// ── WEEKLY REPORT ──
+async function submitWeekly(){
+  const payload={week:weekKey(),date:today(),performance:document.getElementById('wr-perf').value,improvements:document.getElementById('wr-impr').value,model_needs:document.getElementById('wr-model').value,chatter_notes:document.getElementById('wr-chatters').value};
+  const{error}=await db.from('weekly_reports').upsert(payload,{onConflict:'week'});
+  if(error){toast('Error saving');return;}
+  toast('Weekly report saved');
+  ['wr-perf','wr-impr','wr-model','wr-chatters'].forEach(id=>document.getElementById(id).value='');
+}
+
+async function loadSavedReports(){
+  const el=document.getElementById('reports-list');
+  el.innerHTML='<div class="loading">Loading...</div>';
+  const{data,error}=await db.from('weekly_reports').select('*').order('date',{ascending:false});
+  if(error||!data?.length){el.innerHTML='<div class="empty">No weekly reports saved yet.</div>';return;}
+  el.innerHTML=data.map(r=>`<div class="sr">
+    <div class="sr-head"><div class="sr-title">${r.week}</div><div class="sr-date">${fmtDate(r.date)}</div></div>
+    <div class="sr-body">
+      ${r.performance?`<div class="sr-sec"><strong>Team performance</strong>${r.performance}</div>`:''}
+      ${r.improvements?`<div class="sr-sec"><strong>Improvements</strong>${r.improvements}</div>`:''}
+      ${r.model_needs?`<div class="sr-sec"><strong>Needs from Erin</strong>${r.model_needs}</div>`:''}
+      ${r.chatter_notes?`<div class="sr-sec"><strong>Chatter notes</strong>${r.chatter_notes}</div>`:''}
+    </div>
+  </div>`).join('');
+}
+
+// ── INIT ──
+selectRole('chatter');
+</script>
+</body>
+</html>
